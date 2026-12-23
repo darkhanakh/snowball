@@ -89,6 +89,7 @@
 
 routines (
     mark_regions
+    at_root
     base_ok
     two_syllables
     back_ok front_ok
@@ -112,7 +113,7 @@ routines (
 
 externals ( stem )
 
-integers ( p1 )
+integers ( p1 root )
 
 booleans ( vowel_suffix )
 
@@ -182,15 +183,87 @@ define sonorant     '{l}{r}{n}{i`}'
 // p1 is the shortest stem a suffix may leave.  It keeps the first vowel, and
 // is at least three letters, or two letters ending in a non-vowel: ел and іс
 // are possible stems, ау and ба are not.
+//
+// Many roots end in letters that are also an ending, and the shape of the word
+// cannot tell them apart: ауыл-ы but сапа-лы, жол-ын but орын.  So the
+// commonest roots that would be cut are listed.  No suffix is taken from inside
+// a listed root, and a suffix that leaves exactly a listed root is accepted.
 define mark_regions as (
     $p1 = limit
     do ( gopast vowel setmark p1 )
     do ( next  try vowel  try next  $(cursor > p1)  setmark p1 )
+    $root = -1
+    do ( among (
+        // актер алдыңғы ағаш бастапқы
+        '{a}{k}{t}{e}{r}' '{a}{l}{d}{y}{ng}{gh}{y}' '{a}{gh}{a}{sh}' '{b}{a}{s}{t}{a}{p}{q}{y}'
+        // басқа белгі би бизнес
+        '{b}{a}{s}{q}{a}' '{b}{e}{l}{g}{i-}' '{b}{i}' '{b}{i}{z}{n}{e}{s}'
+        // борыш буын бұрыш дауыс
+        '{b}{o}{r}{y}{sh}' '{b}{u}{y}{n}' '{b}{u-}{r}{y}{sh}' '{d}{a}{u}{y}{s}'
+        // дағды доллар дін ерітінді
+        '{d}{a}{gh}{d}{y}' '{d}{o}{l}{l}{a}{r}' '{d}{i-}{n}' '{e}{r}{i-}{t}{i-}{n}{d}{i-}'
+        // ескерткіш естелік жалғас жарғы
+        '{e}{s}{k}{e}{r}{t}{k}{i-}{sh}' '{e}{s}{t}{e}{l}{i-}{k}' '{zh}{a}{l}{gh}{a}{s}' '{zh}{a}{r}{gh}{y}'
+        // жағдай жейде желі жеті
+        '{zh}{a}{gh}{d}{a}{i`}' '{zh}{e}{i`}{d}{e}' '{zh}{e}{l}{i-}' '{zh}{e}{t}{i-}'
+        // жылқы заряд зиян ие
+        '{zh}{y}{l}{q}{y}' '{z}{a}{r}{ia}{d}' '{z}{i}{ia}{n}' '{i}{e}'
+        // кедергі келесі кеніш кесінді
+        '{k}{e}{d}{e}{r}{g}{i-}' '{k}{e}{l}{e}{s}{i-}' '{k}{e}{n}{i-}{sh}' '{k}{e}{s}{i-}{n}{d}{i-}'
+        // кешен кеңес корпус күрес
+        '{k}{e}{sh}{e}{n}' '{k}{e}{ng}{e}{s}' '{k}{o}{r}{p}{u}{s}' '{k}{u"}{r}{e}{s}'
+        // күш көзқарас көрсеткіш мазмұн
+        '{k}{u"}{sh}' '{k}{o"}{z}{q}{a}{r}{a}{s}' '{k}{o"}{r}{s}{e}{t}{k}{i-}{sh}' '{m}{a}{z}{m}{u-}{n}'
+        // майдан маман мақта ми
+        '{m}{a}{i`}{d}{a}{n}' '{m}{a}{m}{a}{n}' '{m}{a}{q}{t}{a}' '{m}{i}'
+        // мұнай нысан нышан орган
+        '{m}{u-}{n}{a}{i`}' '{n}{y}{s}{a}{n}' '{n}{y}{sh}{a}{n}' '{o}{r}{g}{a}{n}'
+        // орда орден отан отряд
+        '{o}{r}{d}{a}' '{o}{r}{d}{e}{n}' '{o}{t}{a}{n}' '{o}{t}{r}{ia}{d}'
+        // оқиға повес пункт пішін
+        '{o}{q}{i}{gh}{a}' '{p}{o}{v}{e}{s}' '{p}{u}{n}{k}{t}' '{p}{i-}{sh}{i-}{n}'
+        // роман ру руда саты
+        '{r}{o}{m}{a}{n}' '{r}{u}' '{r}{u}{d}{a}' '{s}{a}{t}{y}'
+        // сауда соққы су субъект
+        '{s}{a}{u}{d}{a}' '{s}{o}{q}{q}{y}' '{s}{u}' '{s}{u}{b}{"}{e}{k}{t}'
+        // сусын сұлтан сәйкес тақта
+        '{s}{u}{s}{y}{n}' '{s}{u-}{l}{t}{a}{n}' '{s}{a"}{i`}{k}{e}{s}' '{t}{a}{q}{t}{a}'
+        // терге термин тері теңге
+        '{t}{e}{r}{g}{e}' '{t}{e}{r}{m}{i}{n}' '{t}{e}{r}{i-}' '{t}{e}{ng}{g}{e}'
+        // толы туынды туыс тіркес
+        '{t}{o}{l}{y}' '{t}{u}{y}{n}{d}{y}' '{t}{u}{y}{s}' '{t}{i-}{r}{k}{e}{s}'
+        // тұтқа тұқымдас шайқас шалғын
+        '{t}{u-}{t}{q}{a}' '{t}{u-}{q}{y}{m}{d}{a}{s}' '{sh}{a}{i`}{q}{a}{s}' '{sh}{a}{l}{gh}{y}{n}'
+        // шахта шоқы шу шырын
+        '{sh}{a}{kh}{t}{a}' '{sh}{o}{q}{y}' '{sh}{u}' '{sh}{y}{r}{y}{n}'
+        // шілде шөптесін ыстық ірге
+        '{sh}{i-}{l}{d}{e}' '{sh}{o"}{p}{t}{e}{s}{i-}{n}' '{y}{s}{t}{y}{q}' '{i-}{r}{g}{e}'
+        // ірі іш қазына қаржы
+        '{i-}{r}{i-}' '{i-}{sh}' '{q}{a}{z}{y}{n}{a}' '{q}{a}{r}{zh}{y}'
+        // қарсылас қатты қатынас қаулы
+        '{q}{a}{r}{s}{y}{l}{a}{s}' '{q}{a}{t}{t}{y}' '{q}{a}{t}{y}{n}{a}{s}' '{q}{a}{u}{l}{y}'
+        // қаңтар қоздырғыш қозғалтқыш қондырғы
+        '{q}{a}{ng}{t}{a}{r}' '{q}{o}{z}{d}{y}{r}{gh}{y}{sh}' '{q}{o}{z}{gh}{a}{l}{t}{q}{y}{sh}' '{q}{o}{n}{d}{y}{r}{gh}{y}'
+        // қорытынды қорға қорғасын қосымша
+        '{q}{o}{r}{y}{t}{y}{n}{d}{y}' '{q}{o}{r}{gh}{a}' '{q}{o}{r}{gh}{a}{s}{y}{n}' '{q}{o}{s}{y}{m}{sh}{a}'
+        // қуыс қырғын қысқа құдай
+        '{q}{u}{y}{s}' '{q}{y}{r}{gh}{y}{n}' '{q}{y}{s}{q}{a}' '{q}{u-}{d}{a}{i`}'
+        // құрбан құрылғы үлгі үлес
+        '{q}{u-}{r}{b}{a}{n}' '{q}{u-}{r}{y}{l}{gh}{y}' '{u"}{l}{g}{i-}' '{u"}{l}{e}{s}'
+        // үст үш ұран ұш
+        '{u"}{s}{t}' '{u"}{sh}' '{u-}{r}{a}{n}' '{u-}{sh}'
+        // ұя өзен өлі өмірбаян
+        '{u-}{ia}' '{o"}{z}{e}{n}' '{o"}{l}{i-}' '{o"}{m}{i-}{r}{b}{a}{ia}{n}'
+    ) setmark root )
+    do ( $(root > p1) $p1 = root )
 )
 
 backwardmode (
 
-    define base_ok as ( $p1 <= cursor )
+    // What is left is exactly a listed root.
+    define at_root as ( $(root == cursor) )
+
+    define base_ok as ( $(p1 <= cursor) or at_root )
 
     // Two non-glide vowels before the cursor (ау, оқу count as one).
     define two_syllables as test ( loop 2 gopast strong )
@@ -299,7 +372,7 @@ backwardmode (
             '{m}{a}' '{b}{a}' '{p}{a}' ( back_ok )
             '{m}{e}' '{b}{e}' '{p}{e}' ( front_ok )
         )
-        test hop 3 delete
+        test hop 3 base_ok delete
     )
 
     // Denominal verb former -ла/-ле (-да/-де, -та/-те): жоспар-ла, баға-ла,
@@ -310,7 +383,7 @@ backwardmode (
             '{l}{a}' '{d}{a}' '{t}{a}' ( back_ok )
             '{l}{e}' '{d}{e}' '{t}{e}' ( front_ok )
         )
-        two_syllables delete
+        two_syllables base_ok delete
     )
 
     define verb_chain as (
@@ -347,7 +420,7 @@ backwardmode (
     // (бала-сы-н, кітаб-ы-н) and before -да/-нан (аудан-ы-н-да).  Only the
     // -н goes here; the possessive slot takes the vowel.
     define possessive_n as (
-        ['{n}'] test ('{y}' or '{i-}') not yn_root delete
+        ['{n}'] test ('{y}' or '{i-}') not yn_root base_ok delete
     )
 
     // Case, followed at once by the possessive under it.  The possessive
@@ -366,10 +439,12 @@ backwardmode (
             // (болған-ы, not *болға-ны).  After -да and -о the н is far
             // more often the end of the root (аудан-ы, чемпион-ы), at the
             // cost of руда-ны and видео-ны.
-            '{n}{y}' ( back_ok test vowel not yn_root
-                       not among ('{gh}{a}' '{q}{a}' '{d}{a}' '{o}') )
-            '{n}{i-}' ( front_ok test vowel not yn_root
-                        not among ('{g}{e}' '{k}{e}') )
+            '{n}{y}' ( back_ok test vowel
+                       at_root or ( not yn_root
+                       not among ('{gh}{a}' '{q}{a}' '{d}{a}' '{o}') ) )
+            '{n}{i-}' ( front_ok test vowel
+                        at_root or ( not yn_root
+                        not among ('{g}{e}' '{k}{e}') ) )
             // allomorphs after a voiced sound; -ды also covers the past
             // tense on a vowel stem that the verb chain declined
             '{d}{y}{ng}' '{d}{a}{n}' '{d}{a}' '{d}{y}' '{gh}{a}'
@@ -435,16 +510,18 @@ backwardmode (
             '{m}{i-}{z}' '{ng}{i-}{z}' '{l}{e}{r}{i-}' '{d}{e}{r}{i-}' '{t}{e}{r}{i-}'
                 ( front_ok )
             '{s}{y}'
-                ( back_ok test vowel test hop 3
-                  not ( ('{y}' or '{i-}') not '{sh}' non-vowel ) )
+                ( back_ok test vowel
+                  at_root or ( test hop 3
+                  not ( ('{y}' or '{i-}') not '{sh}' non-vowel ) ) )
             '{s}{i-}'
-                ( front_ok test vowel test hop 3
-                  not ( ('{y}' or '{i-}') not '{sh}' non-vowel ) )
+                ( front_ok test vowel
+                  at_root or ( test hop 3
+                  not ( ('{y}' or '{i-}') not '{sh}' non-vowel ) ) )
           )
           base_ok delete
         )
-        or ( ['{y}'] back_ok not '{sh}' base_ok delete set vowel_suffix )
-        or ( ['{i-}'] front_ok not '{sh}' base_ok delete set vowel_suffix )
+        or ( ['{y}'] back_ok (at_root or not '{sh}') base_ok delete set vowel_suffix )
+        or ( ['{i-}'] front_ok (at_root or not '{sh}') base_ok delete set vowel_suffix )
     )
 
     // Plural allomorphs: -лар after a vowel, р, й or у; -дар after л, м,
@@ -520,7 +597,7 @@ backwardmode (
             '{u}{sh}{y}' ( back_ok test ( loop 2 gopast strong ) )
             '{u}{sh}{i-}' ( front_ok test ( loop 2 gopast strong ) )
         )
-        two_syllables delete
+        two_syllables base_ok delete
       )
     )
 
